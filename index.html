@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>konsinyeloji · paylaşım kuyruğu</title>
+<style>
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:#0f1a33;color:#f3efe6}
+h1{font-size:20px;margin:18px 16px 4px}p.s{margin:0 16px 14px;color:#9aa6c2;font-size:13px}
+.k{display:flex;gap:12px;margin:0 12px 12px;padding:10px;background:#18264a;border-radius:12px;align-items:flex-start}
+.k img{width:84px;border-radius:8px;flex:none}.k b{font-size:15px}.t{color:#e7b95b;font-size:14px;margin:4px 0}
+.d{font-size:12px;color:#c9cfdd;white-space:pre-wrap;max-height:4.5em;overflow:hidden}
+.e{font-size:12px;padding:2px 8px;border-radius:9px;display:inline-block;margin-left:6px}
+.bek{background:#e7b95b;color:#0f1a33}.git{background:#3c8f5a}h2{font-size:15px;margin:20px 16px 8px;color:#9aa6c2}
+</style></head><body>
+<h1>Paylaşım kuyruğu</h1><p class="s">Her gün 12:00 · 16:00 · 18:00</p>
+<div id="q"></div>
+<script>
+fetch('takvim.json?'+Date.now()).then(r=>r.json()).then(t=>{
+ const now=Date.now();t.sort((a,b)=>new Date(a.zaman)-new Date(b.zaman));
+ const kart=x=>{const z=new Date(x.zaman),gecti=z<=now;
+  const saat=z.toLocaleString('tr-TR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
+  return `<div class="k"><img src="${x.kapak}"><div><b>${x.id}</b><span class="e ${gecti?'git':'bek'}">${gecti?'paylaşıldı':'sırada'}</span>
+  <div class="t">${saat}</div><div class="d"></div></div></div>`};
+ const s=t.filter(x=>new Date(x.zaman)>now),g=t.filter(x=>new Date(x.zaman)<=now).reverse();
+ const q=document.getElementById('q');
+ q.innerHTML=(s.length?'':'<p class="s">Sırada video yok.</p>')+s.map(kart).join('')+(g.length?'<h2>Paylaşılanlar</h2>'+g.map(kart).join(''):'');
+ const ds=q.querySelectorAll('.d');[...s,...g].forEach((x,i)=>ds[i].textContent=x.aciklama);
+});
+</script></body></html>
