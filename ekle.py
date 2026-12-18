@@ -2,6 +2,7 @@
 Kullanım: python3 ekle.py <id> <video_sfx.mp4> <kapak.png> <paylasim.txt> <zaman ISO>
 Videonun sonuna 0,3 sn kapak karesi eklenir, Instagram kapağı o kare olur (kapak_ms)."""
 import json, os, subprocess, sys
+from datetime import datetime, timedelta, timezone
 from PIL import Image
 
 FF = "/opt/homebrew/bin/ffmpeg"
@@ -30,6 +31,11 @@ subprocess.run([FF, "-y", "-v", "error", "-i", video, "-loop", "1", "-t", str(EK
 takvim_p = os.path.join(HERE, "takvim.json")
 takvim = json.load(open(takvim_p, encoding="utf-8"))
 takvim = [t for t in takvim if t["id"] != vid_id]
+# Saati 12 saatten fazla geçmiş kayıtlar takvimden düşer (Make her kayıt için kredi harcıyor). Video dosyaları v/ içinde kalır.
+sinir = datetime.now(timezone.utc) - timedelta(hours=12)
+eski = [t["id"] for t in takvim if datetime.fromisoformat(t["zaman"]) < sinir]
+takvim = [t for t in takvim if t["id"] not in eski]
+if eski: print("takvimden düştü (paylaşıldığını kontrol et):", ", ".join(eski))
 takvim.append({"id": vid_id, "zaman": zaman, "video": BASE + vid_id + ".mp4",
                "kapak": BASE + vid_id + ".jpg", "kapak_ms": int((dur + EK / 2) * 1000),
                "aciklama": open(metin, encoding="utf-8").read().strip()})
