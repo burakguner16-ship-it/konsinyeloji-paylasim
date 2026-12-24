@@ -41,3 +41,7 @@ takvim.append({"id": vid_id, "zaman": zaman, "video": BASE + vid_id + ".mp4",
                "aciklama": open(metin, encoding="utf-8").read().strip()})
 json.dump(takvim, open(takvim_p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(vid_id, "eklendi, kapak_ms", int((dur + EK / 2) * 1000))
+
+# Günde en fazla 1 "alacaksan dur" (kullanıcı 24.12.2026): fazlası sonraki güne kayar
+import subprocess, sys as _s
+subprocess.run([_s.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "araclar", "cesit.py")])
